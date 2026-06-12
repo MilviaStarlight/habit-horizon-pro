@@ -1,0 +1,13 @@
+{
+  "app_key": "habit_horizon_pro",
+  "slug": "habit-horizon-pro",
+  "title": "Habit Horizon Pro",
+  "category": "Productivity + Routines",
+  "summary": "Habit planning, streaks, and routine momentum for household members.",
+  "repository": "MilviaStarlight/habit-horizon-pro",
+  "source_relative_path": "remaining apps to make in Ollama/04_HabitTracker.html",
+  "source_type": "single_html",
+  "free_entry": true,
+  "checkout_status": "locked_until_price_checkout_webhook_and_entitlement_tests_pass",
+  "required_test_runs": 3
+}

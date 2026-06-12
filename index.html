@@ -1,0 +1,685 @@
+<!-- Packaged for Agenarys Family Command Marketplace: Habit Horizon Pro (habit_horizon_pro) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - Stellarys</title>
+    <style>
+        :root {
+            --primary: #1a365d; /* Deep Blue */
+            --gold: #d4af37;   /* Gold */
+            --white: #ffffff;
+            --bg: #f7f9fc;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            
+            /* Category Colors */
+            --cat-health: #38a169;
+            --cat-fitness: #e53e3e;
+            --cat-productivity: #3182ce;
+            --cat-learning: #805ad5;
+            --cat-mindfulness: #d69e2e;
+            --cat-social: #d53f8c;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        /* Mobile Container */
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2c5282 100%);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .header-stats { display: flex; justify-content: space-around; margin-top: 15px; }
+        .stat-item { text-align: center; }
+        .stat-val { font-size: 1.2rem; font-weight: bold; color: var(--gold); }
+        .stat-label { font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+        .tagline { font-size: 0.85rem; font-style: italic; opacity: 0.9; margin-top: 10px; }
+        /* Views */
+        .view { display: none; flex: 1; overflow-y: auto; padding: 20px; }
+        .view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:active { transform: scale(0.98); }
+        
+        /* Habit Card Specifics */
+        .habit-card { border-left: 5px solid var(--cat-productivity); display: flex; justify-content: space-between; align-items: center; }
+        .habit-card.cat-health { border-left-color: var(--cat-health); }
+        .habit-card.cat-fitness { border-left-color: var(--cat-fitness); }
+        .habit-card.cat-productivity { border-left-color: var(--cat-productivity); }
+        .habit-card.cat-learning { border-left-color: var(--cat-learning); }
+        .habit-card.cat-mindfulness { border-left-color: var(--cat-mindfulness); }
+        .habit-card.cat-social { border-left-color: var(--cat-social); }
+        .habit-info { flex: 1; }
+        .habit-name { font-weight: 600; font-size: 1rem; }
+        .habit-streak { font-size: 0.8rem; color: var(--text-light); display: flex; align-items: center; gap: 4px; }
+        .streak-fire { color: #ed8936; }
+        /* Checkbox */
+        .check-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: transparent;
+        }
+        .check-btn.checked {
+            background-color: var(--cat-health);
+            border-color: var(--cat-health);
+            color: white;
+        }
+        /* Bottom Nav */
+        nav {
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            position: sticky;
+            bottom: 0;
+        }
+        .nav-item {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.7rem;
+            cursor: pointer;
+            flex: 1;
+            padding: 5px;
+        }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-item.active .nav-icon { position: relative; }
+        .nav-item.active .nav-icon::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 3px; background: var(--gold); border-radius: 2px;
+        }
+        /* Buttons */
+        .btn {
+            padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+        }
+        .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 10px; }
+        .btn-gold { background: var(--gold); color: var(--primary); width: 100%; }
+        .fab {
+            position: absolute; bottom: 80px; right: 20px;
+            background: var(--gold); color: var(--primary);
+            width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+            cursor: pointer; z-index: 10;
+        }
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 100;
+            align-items: center; justify-content: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 15px; width: 90%; max-width: 400px;
+            animation: slideUp 0.3s;
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; }}
+        
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-light); }
+        input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
+        
+        /* Stats & Heatmap */
+        .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+        .heat-cell { aspect-ratio: 1; border-radius: 3px; background: #edf2f7; }
+        .heat-cell.active { background: var(--cat-health); }
+        
+        /* Streak View */
+        .streak-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .streak-row:last-child { border-bottom: none; }
+        .medal { font-size: 1.2rem; margin-right: 10px; }
+        
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: #2d3748; color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 200;
+        }
+        /* Progress Bar */
+        .progress-container { height: 6px; background: #edf2f7; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.5s ease; }
+    </style>
+</head>
+<body>
+<div id="app-container">
+    <header>
+        <h1>Habit Tracker</h1>
+        <div class="header-stats">
+            <div class="stat-item">
+                <div class="stat-val" id="daily-rate">0%</div>
+                <div class="stat-label">Today</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val" id="current-streak">0</div>
+                <div class="stat-label">Top Streak</div>
+            </div>
+        </div>
+        <div class="tagline" id="motivational-msg">"Excellence is a habit."</div>
+    </header>
+    <!-- TODAY VIEW -->
+    <div id="view-today" class="view active">
+        <div id="today-list"></div>
+    </div>
+    <!-- HABITS VIEW -->
+    <div id="view-habits" class="view">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3>My Habits</h3>
+            <span style="font-size:0.8rem; color:var(--text-light);">Total: <span id="total-habits-count">0</span></span>
+        </div>
+        <div id="habits-list"></div>
+    </div>
+    <!-- STATS VIEW -->
+    <div id="view-stats" class="view">
+        <h3>Progress</h3>
+        
+        <div class="card">
+            <div style="display:flex; justify-content:space-between;">
+                <span>Monthly Completion</span>
+                <span style="font-weight:bold;" id="monthly-rate">0%</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="monthly-progress-bar"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h4>Activity Heatmap (Last 28 Days)</h4>
+            <div class="heatmap-grid" id="heatmap"></div>
+        </div>
+        <div class="card">
+            <h4>Habit Breakdown</h4>
+            <div id="stats-breakdown"></div>
+        </div>
+    </div>
+    <!-- STREAKS VIEW -->
+    <div id="view-streaks" class="view">
+        <h3>Leaderboard</h3>
+        <div class="card" id="streaks-list"></div>
+    </div>
+    <!-- BOTTOM NAV -->
+    <nav>
+        <div class="nav-item active" onclick="switchTab('today')">
+            <span class="nav-icon">📅</span>
+            Today
+        </div>
+        <div class="nav-item" onclick="switchTab('habits')">
+            <span class="nav-icon">📝</span>
+            Habits
+        </div>
+        <div class="nav-item" onclick="switchTab('stats')">
+            <span class="nav-icon">📊</span>
+            Stats
+        </div>
+        <div class="nav-item" onclick="switchTab('streaks')">
+            <span class="nav-icon">🔥</span>
+            Streaks
+        </div>
+    </nav>
+    <!-- FAB -->
+    <div class="fab" onclick="openModal()">+</div>
+    <!-- ADD MODAL -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0">New Habit</h3>
+            <div class="form-group">
+                <label>Habit Name</label>
+                <input type="text" id="habit-name" placeholder="e.g. Drink Water">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="habit-category">
+                    <option value="health">Health</option>
+                    <option value="fitness">Fitness</option>
+                    <option value="productivity">Productivity</option>
+                    <option value="learning">Learning</option>
+                    <option value="mindfulness">Mindfulness</option>
+                    <option value="social">Social</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Frequency</label>
+                <select id="habit-freq">
+                    <option value="daily">Daily</option>
+                    <option value="2days">Every 2 Days</option>
+                    <option value="weekly">Weekly</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="addHabit()">Save Habit</button>
+            <button class="btn" style="margin-top:10px; color: #e53e3e;" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+    <!-- TOAST -->
+    <div id="toast">Action Undone</div>
+</div>
+<script>
+    // --- DATA STRUCTURE & INIT ---
+    const DEFAULT_DATA = {
+        habits: [
+            { id: 1, name: "Morning Exercise", category: "health", frequency: "daily", dateCreated: "2023-10-01", archived: false },
+            { id: 2, name: "Read 30 mins", category: "learning", frequency: "daily", dateCreated: "2023-10-01", archived: false },
+            { id: 3, name: "Meditation", category: "mindfulness", frequency: "daily", dateCreated: "2023-10-05", archived: false },
+            { id: 4, name: "Code/Work", category: "productivity", frequency: "daily", dateCreated: "2023-10-02", archived: false }
+        ],
+        completions: [
+            // Simulating some history
+            { habitId: 1, date: getYesterday(), completedTime: "08:00" },
+            { habitId: 2, date: getYesterday(), completedTime: "20:00" },
+            { habitId: 4, date: getYesterday(), completedTime: "14:00" },
+            { habitId: 1, date: getToday(), completedTime: "07:30" },
+            { habitId: 2, date: getToday(), completedTime: "21:00" }
+        ]
+    };
+    let appData = JSON.parse(localStorage.getItem('stellarys_habits')) || DEFAULT_DATA;
+    let lastDeletedCompletion = null;
+    // --- UTILS ---
+    function getToday() { return new Date().toISOString().split('T')[0]; }
+    function getYesterday() {
+        let d = new Date(); d.setDate(d.getDate() - 1);
+        return d.toISOString().split('T')[0];
+    }
+    function save() {
+        localStorage.setItem('stellarys_habits', JSON.stringify(appData));
+        render();
+    }
+    function getHabitColor(cat) {
+        const map = {
+            health: 'var(--cat-health)',
+            fitness: 'var(--cat-fitness)',
+            productivity: 'var(--cat-productivity)',
+            learning: 'var(--cat-learning)',
+            mindfulness: 'var(--cat-mindfulness)',
+            social: 'var(--cat-social)'
+        };
+        return map[cat] || 'var(--cat-productivity)';
+    }
+    // --- LOGIC: STREAKS & CALCS ---
+    function getStreak(habitId) {
+        const habitComps = appData.completions.filter(c => c.habitId === habitId).map(c => c.date).sort().reverse();
+        if (habitComps.length === 0) return { current: 0, best: 0 };
+        let current = 0;
+        let best = 0;
+        let temp = 0;
+        let today = getToday();
+        let yesterday = getYesterday();
+        // Check if streak is active (completed today or yesterday)
+        let isActive = habitComps[0] === today || habitComps[0] === yesterday;
+        // Calculate Current Streak
+        if (isActive) {
+            let checkDate = new Date(habitComps[0] === today ? today : yesterday);
+            current = 1;
+            while (true) {
+                // Simplified: strictly consecutive calendar days
+                let dStr = checkDate.toISOString().split('T')[0];
+                if (habitComps.includes(dStr)) {
+                    current++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+        }
+        // Calculate Best Streak (Naive implementation: just total days / 2 roughly, or run loop)
+        // For this demo, let's do a full run
+        let uniqueDates = [...new Set(habitComps)].sort().reverse();
+        let run = 0; best = 0;
+        let prev = null;
+        
+        // If empty, handle gracefully
+        if(uniqueDates.length > 0) {
+             // Iterate forward
+             let tempDate = new Date(uniqueDates[0]);
+             for(let i=0; i<uniqueDates.length; i++) {
+                 // Check if day difference is 1
+                 // Note: This logic is complex to perfect in few lines, 
+                 // simplified here to just count total distinct dates as proxy for best if not checking consecutive
+                 // But let's do it right:
+             }
+        }
+        
+        // Simpler Best Streak Algo
+        let sorted = [...new Set(habitComps)].sort();
+        let count = 0;
+        let max = 0;
+        let prevDateObj = null;
+        
+        sorted.forEach((d, index) => {
+            let currDateObj = new Date(d);
+            if (!prevDateObj) {
+                count = 1;
+            } else {
+                const diffTime = Math.abs(currDateObj - prevDateObj);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                if (diffDays === 1) {
+                    count++;
+                } else {
+                    count = 1;
+                }
+            }
+            if (count > max) max = count;
+            prevDateObj = currDateObj;
+        });
+        
+        // Adjust current streak logic slightly to handle the "Gap" correctly
+        // Re-calc current strictly
+        let cStreak = 0;
+        let loopDate = new Date();
+        // Start checking from today backwards
+        while(true) {
+            let dStr = loopDate.toISOString().split('T')[0];
+            if(habitComps.includes(dStr)) {
+                cStreak++;
+                loopDate.setDate(loopDate.getDate() - 1);
+            } else {
+                // If we missed today, check if we did it yesterday to keep streak alive
+                if (loopDate.toISOString().split('T')[0] === getYesterday() && habitComps.includes(getYesterday())) {
+                    // The loop above handled today, if today missing, streak is broken unless yesterday exists?
+                    // Actually, let's stick to the result of the "isActive" logic above
+                    break; 
+                } else if (loopDate.toISOString().split('T')[0] === today && !habitComps.includes(today)) {
+                     // Allow checking yesterday
+                     loopDate.setDate(loopDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+        }
+        return { current: isActive ? current : 0, best: max };
+    }
+    // --- RENDERING ---
+    function render() {
+        renderHeader();
+        renderToday();
+        renderHabits();
+        renderStats();
+        renderStreaks();
+    }
+    function renderHeader() {
+        const activeHabits = appData.habits.filter(h => !h.archived);
+        const today = getToday();
+        const completedToday = appData.completions.filter(c => c.date === today).length;
+        const total = activeHabits.length;
+        const pct = total === 0 ? 0 : Math.round((completedToday / total) * 100);
+        document.getElementById('daily-rate').innerText = `${pct}%`;
+        
+        // Top Streak Logic
+        let maxStreak = 0;
+        activeHabits.forEach(h => {
+            const s = getStreak(h.id);
+            if(s.current > maxStreak) maxStreak = s.current;
+        });
+        document.getElementById('current-streak').innerText = maxStreak;
+        // Motive
+        const motives = ["Keep going!", "You're on fire!", "Make it happen.", "Consistency is key.", "One step at a time."];
+        document.getElementById('motivational-msg').innerText = completedToday === 0 ? motives[Math.floor(Math.random()*motives.length)] : "Great progress today!";
+    }
+    function renderToday() {
+        const container = document.getElementById('today-list');
+        container.innerHTML = '';
+        const today = getToday();
+        
+        const activeHabits = appData.habits.filter(h => !h.archived);
+        activeHabits.forEach(habit => {
+            const isDone = appData.completions.some(c => c.habitId === habit.id && c.date === today);
+            const streak = getStreak(habit.id);
+            
+            const div = document.createElement('div');
+            div.className = `card habit-card cat-${habit.category}`;
+            if(isDone) div.style.opacity = "0.7";
+            
+            div.innerHTML = `
+                <div class="habit-info">
+                    <div class="habit-name" style="${isDone ? 'text-decoration:line-through; color:#a0aec0;' : ''}">${habit.name}</div>
+                    <div class="habit-streak">
+                        <span class="streak-fire">🔥</span> ${streak.current} day streak
+                    </div>
+                </div>
+                <div class="check-btn ${isDone ? 'checked' : ''}" onclick="toggleComplete(${habit.id})">
+                    ${isDone ? '✔' : ''}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        
+        if(activeHabits.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:var(--text-light); margin-top:20px;">No active habits. Add one!</div>`;
+        }
+    }
+    function renderHabits() {
+        const container = document.getElementById('habits-list');
+        container.innerHTML = '';
+        document.getElementById('total-habits-count').innerText = appData.habits.length;
+        appData.habits.forEach(habit => {
+            const streak = getStreak(habit.id);
+            const totalComps = appData.completions.filter(c => c.habitId === habit.id).length;
+            
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-weight:bold; color:${getHabitColor(habit.category)}">${habit.name}</div>
+                        <div style="font-size:0.8rem; color:var(--text-light)">${habit.category} • ${habit.frequency}</div>
+                    </div>
+                    <button onclick="deleteHabit(${habit.id})" style="background:none; border:none; color:#e53e3e; cursor:pointer;">✕</button>
+                </div>
+                <div style="margin-top:10px; display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <span>🔥 ${streak.current}</span>
+                    <span>🏆 Best: ${streak.best}</span>
+                    <span>✅ ${totalComps} Total</span>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+    function renderStats() {
+        // Monthly Completion
+        const now = new Date();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+        const currentDay = now.getDate();
+        
+        // Simple Calc: Completions this month / (Active Habits * Days passed)
+        const activeCount = appData.habits.filter(h => !h.archived).length;
+        const monthStr = now.toISOString().slice(0,7); // YYYY-MM
+        const compsThisMonth = appData.completions.filter(c => c.date.startsWith(monthStr)).length;
+        
+        const potential = activeCount * currentDay;
+        const pct = potential === 0 ? 0 : Math.round((compsThisMonth / potential) * 100);
+        
+        document.getElementById('monthly-rate').innerText = `${pct}%`;
+        document.getElementById('monthly-progress-bar').style.width = `${pct}%`;
+        // Heatmap (Last 28 days)
+        const heatContainer = document.getElementById('heatmap');
+        heatContainer.innerHTML = '';
+        
+        // Get unique dates with completions
+        const compDates = [...new Set(appData.completions.map(c => c.date))];
+        
+        for(let i=27; i>=0; i--) {
+            let d = new Date();
+            d.setDate(d.getDate() - i);
+            let dStr = d.toISOString().split('T')[0];
+            let hasComp = compDates.includes(dStr);
+            
+            let cell = document.createElement('div');
+            cell.className = `heat-cell ${hasComp ? 'active' : ''}`;
+            cell.title = dStr;
+            heatContainer.appendChild(cell);
+        }
+        // Breakdown
+        const bd = document.getElementById('stats-breakdown');
+        bd.innerHTML = '';
+        appData.habits.filter(h => !h.archived).forEach(h => {
+             const total = appData.completions.filter(c => c.habitId === h.id).length;
+             const div = document.createElement('div');
+             div.style.marginBottom = "8px";
+             div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                    <span>${h.name}</span>
+                    <span>${total} times</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: ${Math.min(total * 5, 100)}%; background: ${getHabitColor(h.category)}"></div>
+                </div>
+             `;
+             bd.appendChild(div);
+        });
+    }
+    function renderStreaks() {
+        const container = document.getElementById('streaks-list');
+        container.innerHTML = '';
+        const activeHabits = appData.habits.filter(h => !h.archived);
+        // Sort by current streak
+        const sorted = activeHabits.map(h => {
+            return { ...h, ...getStreak(h.id) };
+        }).sort((a,b) => b.current - a.current);
+        sorted.forEach(h => {
+            let medal = '';
+            if (h.current >= 100) medal = '🥇';
+            else if (h.current >= 30) medal = '🥈';
+            else if (h.current >= 7) medal = '🥉';
+            const div = document.createElement('div');
+            div.className = 'streak-row';
+            div.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    <div class="medal">${medal}</div>
+                    <div>
+                        <div style="font-weight:600;">${h.name}</div>
+                        <div style="font-size:0.8rem; color:var(--text-light)">Best: ${h.best} days</div>
+                    </div>
+                </div>
+                <div style="text-align:right">
+                    <div style="font-size:1.2rem; font-weight:bold; color: var(--gold)">${h.current}</div>
+                    <div style="font-size:0.7rem; text-transform:uppercase;">Streak</div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+    // --- ACTIONS ---
+    function switchTab(tabName) {
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.getElementById(`view-${tabName}`).classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        // Find the nav item roughly (simple index mapping or re-render)
+        const index = ['today','habits','stats','streaks'].indexOf(tabName);
+        document.querySelectorAll('.nav-item')[index].classList.add('active');
+    }
+    function toggleComplete(habitId) {
+        const today = getToday();
+        const idx = appData.completions.findIndex(c => c.habitId === habitId && c.date === today);
+        
+        if (idx > -1) {
+            // Undo Logic
+            lastDeletedCompletion = appData.completions[idx];
+            appData.completions.splice(idx, 1);
+            showToast("Completion Undone");
+            confettiEffect();
+        } else {
+            // Complete
+            appData.completions.push({
+                habitId: habitId,
+                date: today,
+                completedTime: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            });
+            // Celebration
+            triggerCelebration();
+        }
+        save();
+    }
+    function addHabit() {
+        const name = document.getElementById('habit-name').value;
+        const cat = document.getElementById('habit-category').value;
+        const freq = document.getElementById('habit-freq').value;
+        if (!name) return alert("Name required");
+        const newHabit = {
+            id: Date.now(),
+            name: name,
+            category: cat,
+            frequency: freq,
+            dateCreated: getToday(),
+            archived: false
+        };
+        appData.habits.push(newHabit);
+        save();
+        closeModal();
+        
+        // Reset form
+        document.getElementById('habit-name').value = '';
+    }
+    function deleteHabit(id) {
+        if(confirm("Archive this habit?")) {
+            const h = appData.habits.find(h => h.id === id);
+            if(h) h.archived = true;
+            save();
+        }
+    }
+    function openModal() { document.getElementById('modal').classList.add('open'); }
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    // --- ANIMATIONS & UI ---
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.opacity = 1;
+        setTimeout(() => { t.style.opacity = 0; }, 2000);
+    }
+    function triggerCelebration() {
+        // Simple CSS confetti or effect
+        const header = document.querySelector('header');
+        header.style.background = `linear-gradient(135deg, #d4af37 0%, #ecc94b 100%)`;
+        setTimeout(() => {
+             header.style.background = `linear-gradient(135deg, var(--primary) 0%, #2c5282 100%)`;
+        }, 1000);
+    }
+    
+    function confettiEffect() {
+        // Only visual placeholder, actual particle system would be larger code
+    }
+    // Initial Render
+    render();
+</script>
+</body>
+</html>

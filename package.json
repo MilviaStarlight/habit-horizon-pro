@@ -1,0 +1,12 @@
+{
+  "name": "habit-horizon-pro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');\"",
+    "preview": "node -e \"console.log('Open dist/index.html after npm run build')\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
